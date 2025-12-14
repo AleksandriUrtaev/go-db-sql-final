@@ -125,7 +125,6 @@ func TestSetStatus(t *testing.T) {
 	parceldb, err := store.Get(id)
 	assert.NoError(t, err)
 	assert.Equal(t, parceldb.Status, newStatus)
-
 }
 
 // TestGetByClient проверяет получение посылок по идентификатору клиента
@@ -181,7 +180,7 @@ func TestGetByClient(t *testing.T) {
 		// убедитесь, что все посылки из storedParcels есть в parcelMap
 		// убедитесь, что значения полей полученных посылок заполнены верно
 
-		require.Equal(t, parcelMap[parcel.Number], parcel)
+		assert.Equal(t, parcelMap[parcel.Number], parcel)
 
 	}
 }
