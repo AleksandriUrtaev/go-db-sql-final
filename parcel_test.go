@@ -2,11 +2,11 @@ package main
 
 import (
 	"database/sql"
-	"log"
 	"math/rand"
 	"testing"
 	"time"
 
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	_ "modernc.org/sqlite"
 )
@@ -35,9 +35,7 @@ func TestAddGetDelete(t *testing.T) {
 	// prepare
 	db, err := sql.Open("sqlite", "tracker.db")
 
-	if err != nil {
-		log.Println(err)
-	}
+	require.NoError(t, err)
 	defer db.Close()
 
 	store := NewParcelStore(db)
@@ -53,11 +51,12 @@ func TestAddGetDelete(t *testing.T) {
 	// получите только что добавленную посылку, убедитесь в отсутствии ошибки
 	// проверьте, что значения всех полей в полученном объекте совпадают со значениями полей в переменной parcel
 	parceldb, err := store.Get(id)
-	require.NoError(t, err)
-	require.Equal(t, parceldb.Address, parcel.Address)
-	require.Equal(t, parceldb.Client, parcel.Client)
-	require.Equal(t, parceldb.CreatedAt, parcel.CreatedAt)
-	require.Equal(t, parceldb.Status, parcel.Status)
+	assert.NoError(t, err)
+	assert.Equal(t, parceldb.Number, parcel.Number)
+	assert.Equal(t, parceldb.Address, parcel.Address)
+	assert.Equal(t, parceldb.Client, parcel.Client)
+	assert.Equal(t, parceldb.CreatedAt, parcel.CreatedAt)
+	assert.Equal(t, parceldb.Status, parcel.Status)
 
 	// delete
 	// удалите добавленную посылку, убедитесь в отсутствии ошибки
@@ -74,9 +73,8 @@ func TestSetAddress(t *testing.T) {
 	// prepare
 	db, err := sql.Open("sqlite", "tracker.db") // настройте подключение к БД
 
-	if err != nil {
-		log.Println(err)
-	}
+	require.NoError(t, err)
+
 	defer db.Close()
 
 	store := NewParcelStore(db)
@@ -96,8 +94,8 @@ func TestSetAddress(t *testing.T) {
 	// check
 	// получите добавленную посылку и убедитесь, что адрес обновился
 	parceldb, err := store.Get(id)
-	require.NoError(t, err)
-	require.NotEqual(t, parceldb.Address, parcel.Address)
+	assert.NoError(t, err)
+	assert.NotEqual(t, parceldb.Address, parcel.Address)
 
 }
 
@@ -106,9 +104,7 @@ func TestSetStatus(t *testing.T) {
 	// prepare
 	db, err := sql.Open("sqlite", "tracker.db") // настройте подключение к БД
 
-	if err != nil {
-		log.Println(err)
-	}
+	require.NoError(t, err)
 	defer db.Close()
 
 	store := NewParcelStore(db)
@@ -127,8 +123,8 @@ func TestSetStatus(t *testing.T) {
 	// check
 	// получите добавленную посылку и убедитесь, что статус обновился
 	parceldb, err := store.Get(id)
-	require.NoError(t, err)
-	require.Equal(t, parceldb.Status, newStatus)
+	assert.NoError(t, err)
+	assert.Equal(t, parceldb.Status, newStatus)
 
 }
 
@@ -137,9 +133,8 @@ func TestGetByClient(t *testing.T) {
 	// prepare
 	db, err := sql.Open("sqlite", "tracker.db") // настройте подключение к БД
 
-	if err != nil {
-		log.Println(err)
-	}
+	require.NoError(t, err)
+
 	defer db.Close()
 
 	store := NewParcelStore(db)
@@ -174,7 +169,9 @@ func TestGetByClient(t *testing.T) {
 	// получите список посылок по идентификатору клиента, сохранённого в переменной client
 	storedParcels, err := store.GetByClient(client)
 	require.NoError(t, err)
-	require.Equal(t, len(parcels), len(storedParcels))
+	//require.Equal(t, len(parcels), len(storedParcels))
+	expectedLen := len(storedParcels)
+	assert.Len(t, parcels, expectedLen)
 	// убедитесь в отсутствии ошибки
 	// убедитесь, что количество полученных посылок совпадает с количеством добавленных
 
