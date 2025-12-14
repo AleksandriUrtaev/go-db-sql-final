@@ -130,6 +130,7 @@ func TestSetStatus(t *testing.T) {
 // TestGetByClient проверяет получение посылок по идентификатору клиента
 func TestGetByClient(t *testing.T) {
 	// prepare
+
 	db, err := sql.Open("sqlite", "tracker.db") // настройте подключение к БД
 
 	require.NoError(t, err)
